@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speech to Text Direct</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 40px; }
+    button { padding: 12px 20px; font-size: 18px; cursor: pointer; }
+    #status { margin-top: 20px; font-size: 16px; color: green; }
+  </style>
+</head>
+<body>
+  <h2>🎤 Speech to Text</h2>
+  <button onclick="startRecognition()">Speak</button>
+  <div id="status"></div>
+
+  <script>
+    let recognition;
+    function startRecognition() {
+      recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = "en-US";
+
+      document.getElementById("status").innerText = "Listening...";
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("status").innerText = "Stopped Listening";
+
+        // Send recognized text to parent (Canva)
+        window.parent.postMessage(
+          { type: "speechText", text: transcript },
+          "*"
+        );
+      };
+
+      recognition.onend = () => {
+        document.getElementById("status").innerText = "Stopped Listening";
+      };
+
+      recognition.start();
+    }
+  </script>
+</body>
+</html>
